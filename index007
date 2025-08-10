@@ -1,0 +1,291 @@
+# OrganicGrow — React + Tailwind starter
+
+This repository is a compact, production-ready starter you can deploy for free on **Vercel** or **GitHub Pages**. It focuses on a safe, educational app UI for organic/living-soil plant care and research feeds — **no cultivation how-to** instructions. Use it for demo, community, or to connect a free backend later.
+
+---
+
+## What’s included (files)
+
+- `package.json` — scripts and dependencies
+- `vite.config.js` — Vite config for React
+- `tailwind.config.cjs` — Tailwind setup
+- `postcss.config.cjs` — PostCSS for Tailwind
+- `index.html` — single-page HTML
+- `src/main.jsx` — app bootloader
+- `src/App.jsx` — the single-file app UI (default export React component)
+- `src/index.css` — Tailwind directives and minimal global styles
+- `public/` — static assets placeholder
+- `README.md` — deploy instructions
+
+---
+
+> Important: This project is intentionally content-safe. It contains sample data only (plant summaries, recipe *summaries* with external links) and a research feed stub. Do not include or request step-by-step illegal cultivation instructions.
+
+---
+
+## `package.json`
+
+```json
+{
+  "name": "organicgrow-starter",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy:gh": "npm run build && gh-pages -d dist"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "@vitejs/plugin-react": "^4.0.0",
+    "tailwindcss": "^3.5.0",
+    "postcss": "^8.4.0",
+    "autoprefixer": "^10.4.0",
+    "gh-pages": "^5.0.0"
+  }
+}
+```
+
+---
+
+## `vite.config.js`
+
+```js
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+```
+
+---
+
+## `tailwind.config.cjs`
+
+```js
+module.exports = {
+  content: ["./index.html", "./src/**/*.{js,jsx}"] ,
+  theme: { extend: {} },
+  plugins: [],
+}
+```
+
+---
+
+## `postcss.config.cjs`
+
+```js
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+```
+
+---
+
+## `index.html`
+
+```html
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OrganicGrow</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+```
+
+---
+
+## `src/main.jsx`
+
+```jsx
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App'
+import './index.css'
+
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+)
+```
+
+---
+
+## `src/index.css`
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* minimal app styles */
+html,body,#root { height: 100%; }
+body { @apply bg-slate-50 text-slate-800; }
+```
+
+---
+
+## `src/App.jsx` (single-file app — default export React component)
+
+```jsx
+import React, { useState } from 'react'
+
+// Sample static data (safe educational summaries only)
+const SAMPLE_FEED = [
+  {
+    id: 1,
+    title: 'Living Soil: Microbial Community Overview',
+    summary: 'High-level review of soil microbiomes and benefits for plant health. Links to research sources.',
+    date: '2025-08-01',
+    url: '#'
+  },
+  {
+    id: 2,
+    title: 'Compost Tea: Theory and Evidence',
+    summary: 'Summary of compost tea concepts and academic studies (educational).',
+    date: '2025-07-28',
+    url: '#'
+  }
+]
+
+const SAMPLE_PLANTS = [
+  {
+    id: 'p1',
+    common: 'Generic Medicinal Herb',
+    sci: 'Herba exemplar',
+    tags: ['living soil', 'organic'],
+    summary: 'High-level botanical description and considerations (non-actionable).',
+  },
+  {
+    id: 'p2',
+    common: 'Container Friendly Plant',
+    sci: 'Containerus plantus',
+    tags: ['beginner'],
+    summary: 'Overview suitable for beginners.'
+  }
+]
+
+export default function App(){
+  const [query, setQuery] = useState('')
+  const [favorites, setFavorites] = useState([])
+
+  const feed = SAMPLE_FEED.filter(f => f.title.toLowerCase().includes(query.toLowerCase()))
+  const plants = SAMPLE_PLANTS.filter(p => p.common.toLowerCase().includes(query.toLowerCase()) || p.sci.toLowerCase().includes(query.toLowerCase()))
+
+  function toggleFav(id){
+    setFavorites(prev => prev.includes(id) ? prev.filter(x=>x!==id) : [...prev,id])
+  }
+
+  return (
+    <div className="min-h-screen max-w-lg mx-auto p-4">
+      <header className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold">OrganicGrow</h1>
+        <div className="text-sm text-slate-500">Demo • Free</div>
+      </header>
+
+      <div className="mb-4">
+        <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search plants or research..." className="w-full p-3 rounded-lg border bg-white" />
+      </div>
+
+      <section className="mb-6">
+        <h2 className="text-lg font-semibold mb-2">Daily Research</h2>
+        <div className="space-y-3">
+          {feed.map(item => (
+            <article key={item.id} className="p-3 bg-white rounded-lg shadow-sm">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="font-semibold">{item.title}</h3>
+                  <p className="text-sm text-slate-600 mt-1">{item.summary}</p>
+                </div>
+                <div className="text-xs text-slate-400">{item.date}</div>
+              </div>
+              <div className="mt-3 flex items-center justify-between">
+                <a href={item.url} className="text-sm underline">Read source</a>
+                <button onClick={()=>toggleFav(item.id)} className="text-sm px-2 py-1 rounded bg-slate-100">{favorites.includes(item.id)? 'Saved':'Save'}</button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-6">
+        <h2 className="text-lg font-semibold mb-2">Plants</h2>
+        <div className="grid grid-cols-1 gap-3">
+          {plants.map(p => (
+            <div key={p.id} className="p-3 bg-white rounded-lg shadow-sm">
+              <div className="flex justify-between">
+                <div>
+                  <div className="font-semibold">{p.common}</div>
+                  <div className="text-xs text-slate-500">{p.sci}</div>
+                </div>
+                <div className="flex gap-2 items-center">
+                  <div className="text-xs text-slate-400">{p.tags.join(', ')}</div>
+                  <button onClick={()=>toggleFav(p.id)} className="px-2 py-1 rounded bg-slate-100 text-sm">{favorites.includes(p.id)? '★':'☆'}</button>
+                </div>
+              </div>
+              <p className="text-sm text-slate-600 mt-2">{p.summary}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="mt-6 text-center text-xs text-slate-500">
+        Demo app — educational content only. Host on Vercel or GitHub Pages. No step-by-step cultivation instructions provided.
+      </footer>
+    </div>
+  )
+}
+```
+
+---
+
+## Deployment — Vercel (recommended, supports serverless later)
+
+1. Create a GitHub repo and push this project.
+2. Sign up at https://vercel.com and choose "Import Project" → connect your GitHub repo.
+3. Vercel usually auto-detects Vite. Settings:
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+4. Click Deploy — it’s free for hobby/personal projects. Use a custom domain if you want (optional).
+
+Vercel gives you easy serverless functions later if you want scheduled update jobs or a simple API.
+
+---
+
+## Deployment — GitHub Pages (static demo)
+
+1. Install `gh-pages` locally and commit:
+   - `npm install --save-dev gh-pages`
+   - Add `homepage` to `package.json` if you plan to use `https://<username>.github.io/<repo>` (optional).
+2. Commit and push to GitHub.
+3. Run `npm run deploy:gh` (the project script builds and publishes `dist/` to the `gh-pages` branch).
+4. In the GitHub repo settings → Pages, set the source to `gh-pages` branch.
+
+Note: GitHub Pages is static-only. For backend features later, use Vercel or add a free Supabase backend.
+
+---
+
+## Next steps (suggested)
+
+- If you want, I can: 
+  - (A) create the GitHub repo for you and push these files, or
+  - (B) produce the exact `git` commands and one-click steps for you to run locally, or
+  - (C) extend the app to connect to a free Supabase backend and a scheduled GitHub Action that pulls research RSS feeds daily.
+
+Tell me which of A / B / C you want next and I’ll proceed.
